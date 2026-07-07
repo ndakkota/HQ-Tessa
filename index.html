@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HQ Digital - Entre Fórmulas e Sentimentos</title>
+    <style>
+        :root {
+            --primary-glow: #ff2a74;
+            --secondary-glow: #00f0ff;
+            --bg-gradient: radial-gradient(circle at center, #1b1124 0%, #0a060d 100%);
+            --book-width: 460px;
+            --book-height: 650px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        /* HEADER CYBERPUNK PREMIUM */
+        header {
+            margin-top: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            background: linear-gradient(45deg, var(--primary-glow), var(--secondary-glow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 15px rgba(255, 42, 116, 0.4));
+            margin-bottom: 5px;
+        }
+
+        header p {
+            font-size: 0.9rem;
+            letter-spacing: 3px;
+            color: #bfaed4;
+            text-transform: uppercase;
+            opacity: 0.8;
+        }
+
+        /* ÁREA DO LIVRO */
+        .book-wrapper {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            height: var(--book-height);
+            width: calc(var(--book-width) * 2);
+        }
+
+        .book-container {
+            position: absolute;
+            width: var(--book-width);
+            height: var(--book-height);
+            perspective: 2000px;
+            transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            left: 50%;
+            transform: translateX(-50%); /* Centralizado inicialmente para a capa */
+        }
+
+        /* Estado quando o livro abre (desloca para a direita para centralizar o espelhamento) */
+        .book-container.open-book {
+            transform: translateX(0%);
+        }
+
+        /* CONFIGURAÇÃO DA FOLHA FISICA */
+        .page {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            transform-style: preserve-3d;
+            transform-origin: left center;
+            transition: transform 0.85s cubic-bezier(0.25, 1, 0.5, 1);
+            cursor: pointer;
+        }
+
+        /* FACES DA FOLHA */
+        .front, .back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            background-color: #0d0d0d;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .front {
+            border-radius: 0 10px 10px 0;
+        }
+
+        .back {
+            transform: rotateY(180deg);
+            border-radius: 10px 0 0 10px;
+        }
+
+        /* IMAGENS DA HQ */
+        .page img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background-color: #08080c;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        /* VIRADA 3D */
+        .page.flipped {
+            transform: rotateY(-180deg);
+        }
+
+        /* SOMBRAS REALISTAS DINÂMICAS */
+        .front::after, .back::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            width: 35px;
+            height: 100%;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .front::after {
+            left: 0;
+            background: linear-gradient(to right, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 100%);
+        }
+
+        .back::after {
+            right: 0;
+            background: linear-gradient(to left, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 100%);
+        }
+
+        /* CONTROLES NAVEGAÇÃO */
+        .controls {
+            display: flex;
+            gap: 25px;
+            margin-top: 35px;
+            margin-bottom: 15px;
+            z-index: 10;
+        }
+
+        button {
+            background: rgba(15, 10, 25, 0.6);
+            color: #fff;
+            border: 2px solid var(--primary-glow);
+            padding: 12px 35px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            border-radius: 6px;
+            box-shadow: 0 0 12px rgba(255, 42, 116, 0.2);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        button:hover:not(:disabled) {
+            background: var(--primary-glow);
+            box-shadow: 0 0 25px var(--primary-glow);
+            transform: translateY(-3px);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            border-color: #2b1f35;
+            color: #554465;
+            cursor: not-allowed;
+            box-shadow: none;
+            opacity: 0.4;
+        }
+
+        #prev-btn {
+            border-color: var(--secondary-glow);
+            box-shadow: 0 0 12px rgba(0, 240, 255, 0.2);
+        }
+
+        #prev-btn:hover:not(:disabled) {
+            background: var(--secondary-glow);
+            box-shadow: 0 0 25px var(--secondary-glow);
+            color: #0b0610;
+        }
+
+        .instruction {
+            font-size: 0.85rem;
+            color: #6d5b82;
+            letter-spacing: 1px;
+            margin-bottom: 25px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Entre Fórmulas e Sentimentos</h1>
+        <p>Edição Especial • Quadrinho Digital Interativo</p>
+    </header>
+
+    <div class="book-wrapper">
+        <div class="book-container" id="book">
+            
+            <!-- Folha 1: Capa (página1.PNG) / Verso (página2.PNG) -->
+            <div class="page" id="p1" style="z-index: 9;">
+                <div class="front"><img src="pagina1.PNG" alt="Página 1"></div>
+                <div class="back"><img src="pagina2.PNG" alt="Página 2"></div>
+            </div>
+
+            <!-- Folha 2: Páginas 3 / 4 -->
+            <div class="page" id="p2" style="z-index: 8;">
+                <div class="front"><img src="pagina3.PNG" alt="Página 3"></div>
+                <div class="back"><img src="pagina4.PNG" alt="Página 4"></div>
+            </div>
+
+            <!-- Folha 3: Páginas 5 / 6 -->
+            <div class="page" id="p3" style="z-index: 7;">
+                <div class="front"><img src="pagina5.PNG" alt="Página 5"></div>
+                <div class="back"><img src="pagina6.PNG" alt="Página 6"></div>
+            </div>
+
+            <!-- Folha 4: Páginas 7 / 8 -->
+            <div class="page" id="p4" style="z-index: 6;">
+                <div class="front"><img src="pagina7.PNG" alt="Página 7"></div>
+                <div class="back"><img src="pagina8.PNG" alt="Página 8"></div>
+            </div>
+
+            <!-- Folha 5: Páginas 9 / 10 -->
+            <div class="page" id="p5" style="z-index: 5;">
+                <div class="front"><img src="pagina9.PNG" alt="Página 9"></div>
+                <div class="back"><img src="pagina10.PNG" alt="Página 10"></div>
+            </div>
+
+            <!-- Folha 6: Páginas 11 / 12 -->
+            <div class="page" id="p6" style="z-index: 4;">
+                <div class="front"><img src="pagina11.PNG" alt="Página 11"></div>
+                <div class="back"><img src="pagina12.PNG" alt="Página 12"></div>
+            </div>
+
+            <!-- Folha 7: Páginas 13 / 14 -->
+            <div class="page" id="p7" style="z-index: 3;">
+                <div class="front"><img src="pagina13.PNG" alt="Página 13"></div>
+                <div class="back"><img src="pagina14.PNG" alt="Página 14"></div>
+            </div>
+
+            <!-- Folha 8: Páginas 15 / 16 -->
+            <div class="page" id="p8" style="z-index: 2;">
+                <div class="front"><img src="pagina15.PNG" alt="Página 15"></div>
+                <div class="back"><img src="pagina16.PNG" alt="Página 16"></div>
+            </div>
+
+            <!-- Folha 9: Capa Final (Página 17 no verso da Folha 8) -->
+            <div class="page" id="p9" style="z-index: 1;">
+                <div class="front"><img src="pagina17.PNG" alt="Página 17"></div>
+                <div class="back" style="background: #08080c;"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="controls">
+        <button id="prev-btn" disabled>Anterior</button>
+        <button id="next-btn">Próxima</button>
+    </div>
+
+    <div class="instruction">Clique nas laterais das páginas ou use os botões para folhear.</div>
+
+    <script>
+        const book = document.querySelector("#book");
+        const prevBtn = document.querySelector("#prev-btn");
+        const nextBtn = document.querySelector("#next-btn");
+        const pages = document.querySelectorAll(".page");
+        
+        const maxFolder = pages.length;
+        let currentFolder = 0;
+
+        function updateBookLayout() {
+            // Se passou da capa e não chegou ao fim absoluto, centraliza o livro espelhado
+            if (currentFolder > 0 && currentFolder < maxFolder) {
+                book.classList.add("open-book");
+            } else {
+                book.classList.remove("open-book");
+            }
+
+            // Reposicionamento dinâmico de profundidade (Z-Index) das folhas
+            pages.forEach((page, index) => {
+                if (index < currentFolder) {
+                    page.style.zIndex = index + 1;
+                } else {
+                    page.style.zIndex = maxFolder - index;
+                }
+            });
+        }
+
+        function goNextPage() {
+            if (currentFolder < maxFolder) {
+                pages[currentFolder].classList.add("flipped");
+                currentFolder++;
+                updateBookLayout();
+                
+                if (currentFolder === maxFolder) {
+                    nextBtn.disabled = true;
+                }
+                prevBtn.disabled = false;
+            }
+        }
+
+        function goPrevPage() {
+            if (currentFolder > 0) {
+                currentFolder--;
+                pages[currentFolder].classList.remove("flipped");
+                updateBookLayout();
+
+                if (currentFolder === 0) {
+                    prevBtn.disabled = true;
+                }
+                nextBtn.disabled = false;
+            }
+        }
+
+        nextBtn.addEventListener("click", goNextPage);
+        prevBtn.addEventListener("click", goPrevPage);
+
+        // Clique interativo em cada folha individual
+        pages.forEach((page, index) => {
+            page.addEventListener("click", (e) => {
+                e.stopPropagation();
+                if (index === currentFolder) {
+                    goNextPage();
+                } else if (index === currentFolder - 1) {
+                    goPrevPage();
+                }
+            });
+        });
+
+        // Suporte para setas do teclado para melhorar a experiência
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowRight" || e.key === " ") {
+                goNextPage();
+            } else if (e.key === "ArrowLeft") {
+                goPrevPage();
+            }
+        });
+    </script>
+</body>
+</html>
