@@ -9,7 +9,7 @@
             --primary-glow: #ff2a74;
             --secondary-glow: #00f0ff;
             --bg-gradient: radial-gradient(circle at center, #1b1124 0%, #0a060d 100%);
-            /* Tamanho padrão para Computador */
+            /* Tamanho padrão Computador */
             --book-width: 440px;
             --book-height: 620px;
         }
@@ -79,17 +79,11 @@
             height: var(--book-height);
             perspective: 2500px;
             left: 50%;
-            /* Deslocamento inicial inteligente para a capa ficar centralizada */
             transform: translateX(-50%);
-            transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            transition: transform 0.6s ease;
         }
 
-        /* Ativado no PC para deslocar o livro quando aberto */
-        .book-container.open-book {
-            transform: translateX(0%);
-        }
-
-        /* FOLHA DO LIVRO COM EIXO NA LOMBADA (ESQUERDA) */
+        /* ESTRUTURA DA FOLHA (PADRÃO DESKTOP) */
         .page {
             position: absolute;
             width: 100%;
@@ -97,8 +91,8 @@
             top: 0;
             left: 0;
             transform-style: preserve-3d;
-            transform-origin: left center; /* ESSENCIAL para o efeito de virada real */
-            transition: transform 0.9s cubic-bezier(0.25, 1, 0.5, 1);
+            transform-origin: left center; /* Eixo na esquerda para parecer livro real */
+            transition: transform 0.85s cubic-bezier(0.25, 1, 0.5, 1);
             cursor: pointer;
         }
 
@@ -114,16 +108,15 @@
             justify-content: center;
             align-items: center;
             overflow: hidden;
+            border-radius: 8px;
         }
 
         .front {
-            border-radius: 0 10px 10px 0;
             z-index: 2;
             transform: rotateY(0deg);
         }
 
         .back {
-            border-radius: 10px 0 0 10px;
             transform: rotateY(180deg);
             z-index: 1;
         }
@@ -135,17 +128,18 @@
             background-color: #08080c;
         }
 
-        /* ANIMAÇÃO DE VIRAR A PÁGINA PARA A ESQUERDA */
+        /* Animação clássica de virada */
         .page.flipped {
             transform: rotateY(-180deg);
         }
 
-        /* Correção para o Verso não sumir após virar */
+        /* Força a visibilidade no CSS */
         .page.flipped .back {
-            z-index: 3;
+            z-index: 5 !important;
+            opacity: 1 !important;
         }
 
-        /* Sombras reais da dobra central (Lombada) */
+        /* Sombras da dobra central */
         .front::after, .back::after {
             content: '';
             position: absolute;
@@ -186,7 +180,6 @@
         button:hover:not(:disabled) {
             background: var(--primary-glow);
             box-shadow: 0 0 25px var(--primary-glow);
-            transform: translateY(-2px);
         }
 
         button:disabled {
@@ -207,26 +200,31 @@
         }
 
         /* =======================================================
-           📱 ADAPTAÇÃO MOBILE PREMIUM (CORRIGE CORTE LATERAL)
+           📱 CORREÇÃO COMPLETA PARA MOBILE (PROPORÇÃO E VISIBILIDADE)
            ======================================================= */
         @media (max-width: 768px) {
             :root {
-                /* Dimensões adaptadas para caber na tela do celular sem transbordar */
-                --book-width: 86vw;
-                --book-height: 68vh;
+                --book-width: 88vw;
+                --book-height: 66vh;
             }
 
-            /* No celular, compensamos o efeito 'left center' movendo o container ligeiramente */
             .book-container {
                 left: 50%;
                 transform: translateX(-50%) !important;
             }
 
-            /* Quando a página vira no celular, movemos o container para re-centralizar a leitura */
-            .book-container.open-mobile {
-                transform: translateX(-50%) !important;
+            /* No celular, mudamos a rotação para o centro, evitando o corte lateral */
+            .page {
+                transform-origin: center center !important;
+            }
+
+            /* Garante que o verso estilizadamente vire no mobile de forma limpa */
+            .page.flipped .front {
+                opacity: 0;
+                z-index: 1;
             }
             
+            .front::after, .back::after { display: none; }
             button { width: 120px; padding: 10px 0; }
         }
     </style>
@@ -243,7 +241,8 @@
             
             <div class="page" id="p1" style="z-index: 9;">
                 <div class="front"><img src="pagina1.png" alt="Página 1"></div>
-                <div class="back"><img src="pagina2.PNG" alt="Página 2"></div> </div>
+                <div class="back"><img src="pagina2.PNG" alt="Página 2"></div>
+            </div>
 
             <div class="page" id="p2" style="z-index: 8;">
                 <div class="front"><img src="pagina3.png" alt="Página 3"></div>
@@ -309,7 +308,7 @@
         }
 
         function updateBookLayout() {
-            // Layout dinâmico para computador vs celular
+            // No computador, desloca ligeiramente para simular as duas páginas abertas
             if (!isMobile()) {
                 if (currentFolder > 0 && currentFolder < maxFolder) {
                     book.style.transform = "translateX(0%)";
@@ -317,16 +316,32 @@
                     book.style.transform = "translateX(-50%)";
                 }
             } else {
-                // No celular mantemos fixo no centro e controlamos via classes adicionais se necessário
                 book.style.transform = "translateX(-50%)";
             }
 
-            // Gerencia os índices de profundidade (z-index) das folhas
+            // Gerenciador dinâmico de z-index com correção forçada via JS para o Mobile
             pages.forEach((page, index) => {
+                const frontFace = page.querySelector('.front');
+                const backFace = page.querySelector('.back');
+
                 if (index < currentFolder) {
                     page.style.zIndex = index + 1;
+                    if (isMobile()) {
+                        if(frontFace) frontFace.style.opacity = "0";
+                        if(backFace) {
+                            backFace.style.opacity = "1";
+                            backFace.style.zIndex = "5";
+                        }
+                    }
                 } else {
                     page.style.zIndex = maxFolder - index;
+                    if (isMobile()) {
+                        if(frontFace) frontFace.style.opacity = "1";
+                        if(backFace) {
+                            backFace.style.opacity = "0";
+                            backFace.style.zIndex = "1";
+                        }
+                    }
                 }
             });
         }
@@ -390,6 +405,8 @@
         }
 
         window.addEventListener('resize', updateBookLayout);
+        // Inicializa as opacidades corretas no carregamento
+        updateBookLayout();
     </script>
 </body>
 </html>
