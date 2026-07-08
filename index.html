@@ -110,6 +110,7 @@
             width: 100%;
             height: 100%;
             backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
             background-color: #0d0d0d;
             box-shadow: 0 10px 30px rgba(0,0,0,0.7);
             display: flex;
@@ -120,11 +121,13 @@
 
         .front {
             border-radius: 0 10px 10px 0;
+            z-index: 2;
         }
 
         .back {
             transform: rotateY(180deg);
             border-radius: 10px 0 0 10px;
+            z-index: 1;
         }
 
         /* PROPRIEDADES DAS IMAGENS DA SUA HQ */
@@ -140,6 +143,11 @@
         /* ANIMAÇÃO 3D DE VIRAR */
         .page.flipped {
             transform: rotateY(-180deg);
+        }
+
+        /* CORREÇÃO DO VERSO OCULTO: Prioridade visual ao virar a folha */
+        .page.flipped .back {
+            z-index: 3;
         }
 
         /* SOMBRAS REAIS DA LOMBADA CENTRAL */
@@ -282,8 +290,7 @@
             
             <div class="page" id="p1" style="z-index: 9;">
                 <div class="front"><img src="pagina1.png" alt="Página 1"></div>
-                <div class="back"><img src="pagina2.PNG" alt="Página 2"></div>
-            </div>
+                <div class="back"><img src="pagina2.PNG" alt="Página 2"></div> </div>
 
             <div class="page" id="p2" style="z-index: 8;">
                 <div class="front"><img src="pagina3.png" alt="Página 3"></div>
